@@ -134,7 +134,6 @@ function DecisionMenu({
     );
 
   const handleConfirm = async () => {
-    if (!hasInclusion && !hasExclusion) return;
     const known = [...inclusionCriteria, ...exclusionCriteria];
     setIsSaving(true);
     try {
@@ -198,7 +197,7 @@ function DecisionMenu({
         ))}
         <MenuItem
           closeOnSelect
-          isDisabled={isSaving || (!hasInclusion && !hasExclusion)}
+          isDisabled={isSaving}
           onClick={handleConfirm}
           justifyContent="center"
           fontSize="sm"
