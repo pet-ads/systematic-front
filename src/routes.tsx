@@ -29,6 +29,7 @@ import Collaboration from "@features/review/planning-protocol/pages/Collaboratio
 // Execution
 import Identification from "@features/review/execution-identification/pages/Identification";
 import IdentificationSession from "@features/review/execution-identification/pages/IdentificationSession";
+import IdentificationStudies from "@features/review/execution-identification/pages/IdentificationStudies";
 import Selection from "@features/review/execution-selection/pages/Selection";
 import Extraction from "@features/review/execution-extraction/pages/Extraction";
 import AgreementSelection from "@features/review/execution-agreement/pages/AgreementSelection";
@@ -122,6 +123,10 @@ const routesList: RouteObject[] = [
   {
     path: "/review/execution/identification",
     element: <ProtectedRoute element={<Identification />} />,
+  },
+  {
+    path: "/review/execution/identification/studies",
+    element: <ProtectedRoute element={<IdentificationStudies />} />,
   },
   {
     path: "/review/execution/identification/:session",
