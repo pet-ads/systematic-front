@@ -125,5 +125,13 @@
                 "description": "All studies have already been assigned or there are no studies to be assigned."
             }
         }
+    },
+    "buttonForStudiesView": {
+        "text": "View Studies"
+    },
+    "allStudies": {
+        "header": "All Studies",
+        "back": "Back",
+        "loadError": "Unable to load studies. Please try again."
     }
 }
