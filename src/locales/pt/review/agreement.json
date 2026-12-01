@@ -36,7 +36,9 @@
     "judge": "Julgar",
     "inclusion": "Critérios de inclusão",
     "exclusion": "Critérios de exclusão",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "reset": "Redefinir",
+    "duplicate": "Duplicar"
   },
   "visibility": {
     "title": "Visibilidade das telas de resolução",
@@ -64,5 +66,11 @@
     "hidden": "O administrador da revisão ocultou as classificações dos demais revisores.",
     "notFinished": "As classificações dos demais revisores ficam visíveis depois que você classificar todos os estudos atribuídos a você.",
     "loadError": "Não foi possível carregar as classificações dos revisores. Tente recarregar a página."
+  },
+  "duplicationModal": {
+    "description": "Insira o ID do estudo original.",
+    "placeholder": "ID do estudo",
+    "back": "Voltar",
+    "submit": "Enviar"
   }
 }
