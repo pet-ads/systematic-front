@@ -36,7 +36,8 @@
     "judge": "Judge",
     "inclusion": "Inclusion criteria",
     "exclusion": "Exclusion criteria",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "duplicate": "Duplicate"
   },
   "visibility": {
     "title": "Agreement screens visibility",
@@ -64,5 +65,11 @@
     "hidden": "The review administrator has hidden the other reviewers' classifications.",
     "notFinished": "The other reviewers' classifications become visible after you classify all the studies assigned to you.",
     "loadError": "Could not load the reviewers' classifications. Try reloading the page."
+  },
+  "duplicationModal": {
+    "description": "Enter the ID of the original study.",
+    "placeholder": "Study ID",
+    "back": "Back",
+    "submit": "Submit"
   }
 }

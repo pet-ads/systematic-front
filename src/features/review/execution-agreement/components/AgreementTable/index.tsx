@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 import {
   Box,
   Checkbox,
@@ -16,6 +16,13 @@ import {
   Td,
   Text,
   Tooltip,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalBody,
+  ModalFooter,
+  Input,
+  Button,
 } from "@chakra-ui/react";
 import { CheckCircleIcon, ChevronDownIcon, QuestionIcon, WarningIcon } from "@chakra-ui/icons";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa6";
@@ -52,6 +59,7 @@ interface AgreementTableProps {
   sortConfig: { key: keyof AgreementStudy; direction: "asc" | "desc" } | null;
   onSort: (key: keyof AgreementStudy) => void;
   onJudge: (study: AgreementStudy, kind: "inclusion" | "exclusion", criteria: string[]) => Promise<void>;
+  onDuplication:(duplicatedStudyId: number, originalStudyId: number) => Promise<void>;
   canJudge: boolean;
   showPagination?: boolean;
 }
@@ -113,11 +121,15 @@ function DecisionMenu({
   inclusionCriteria,
   exclusionCriteria,
   onJudge,
+  setShowDuplicationModal,
+  setStudyIdToDuplicate,
 }: {
   study: AgreementStudy;
   inclusionCriteria: string[];
   exclusionCriteria: string[];
   onJudge: AgreementTableProps["onJudge"];
+  setShowDuplicationModal: Dispatch<SetStateAction<boolean>>;
+  setStudyIdToDuplicate: Dispatch<SetStateAction<number>>;
 }) {
   const { t } = useTranslation("review/agreement");
   const [checked, setChecked] = useState<string[]>(study.currentCriteria);
@@ -209,14 +221,109 @@ function DecisionMenu({
         >
           {t("decisionMenu.confirm")}
         </MenuItem>
+        <MenuItem
+          closeOnSelect
+          isDisabled={isSaving}
+          onClick={() => {
+            setShowDuplicationModal(true);
+            setStudyIdToDuplicate(study.id);
+          }}
+          justifyContent="center"
+          fontSize="sm"
+          fontWeight="bold"
+          color="#2E4B6C"
+          mt=".35rem"
+          pt=".5rem"
+          borderTop="1px solid #E2E8F0"
+        >
+          {t("decisionMenu.duplicate")}
+        </MenuItem>
       </MenuList>
     </Menu>
   );
 }
 
-export default function AgreementTable({ studies, reviewers, inclusionCriteria, exclusionCriteria, pagination, columnsVisible, sortConfig, onSort, onJudge, canJudge, showPagination = true }: AgreementTableProps) {
+function DuplicationModal({
+  studyId,
+  setShowDuplicationModal,
+  onDuplication
+}: {
+  studyId: number;
+  setShowDuplicationModal: Dispatch<SetStateAction<boolean>>;
+  onDuplication: (duplicatedStudyId: number, originalStudyId: number) => Promise<void>;
+}) {
+  const { t } = useTranslation("review/agreement");
+  const [duplicatedStudyId, setDuplicatedStudyId] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSubmit = async () => {
+    const id = Number(duplicatedStudyId);
+
+    if (!Number.isInteger(id) || id <= 0) return;
+
+    setIsSaving(true);
+    try {
+      await onDuplication(id, studyId);
+      setShowDuplicationModal(false);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      isOpen
+      onClose={() => setShowDuplicationModal(false)}
+      isCentered
+    >
+      <ModalOverlay />
+      <ModalContent>
+        <ModalBody pt="1.5rem">
+          <Text mb="1rem">
+            {t("duplicationModal.description")}
+          </Text>
+
+          <Input
+            value={duplicatedStudyId}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (/^\d*$/.test(value)) setDuplicatedStudyId(value);
+            }}
+            placeholder={t("duplicationModal.placeholder")}
+            inputMode="numeric"
+          />
+        </ModalBody>
+
+        <ModalFooter>
+          <Flex gap=".75rem">
+            <Button
+              variant="outline"
+              onClick={() => setShowDuplicationModal(false)}
+              isDisabled={isSaving}
+            >
+              {t("duplicationModal.back")}
+            </Button>
+
+            <Button
+              colorScheme="blue"
+              onClick={handleSubmit}
+              isLoading={isSaving}
+              isDisabled={!duplicatedStudyId}
+            >
+              {t("duplicationModal.submit")}
+            </Button>
+          </Flex>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+}
+
+export default function AgreementTable({ studies, reviewers, inclusionCriteria, exclusionCriteria, pagination, columnsVisible, sortConfig, onSort, onJudge, onDuplication, canJudge, showPagination = true }: AgreementTableProps) {
   const window = useWindowWidth();
   const { t } = useTranslation("review/agreement");
+  const [showDuplicationModal, setShowDuplicationModal] = useState(false);
+  const [studyIdToDuplicate, setStudyIdToDuplicate] = useState(-1);
   const columnWidths: Record<HeaderKey, string> = { id: "80px", title: "95px", author: "95px", year: "85px", reviewer: "100px", decision: "130px", finalStatus: "100px" };
   const columns: [string, string, string, boolean][] = [
     ["id", t("columns.studyId"), columnWidths.id, true],
@@ -273,13 +380,14 @@ export default function AgreementTable({ studies, reviewers, inclusionCriteria, 
                 />
               </Td>
             ))}
-              {columnsVisible.decision !== false && <Td sx={tdSX} w={columnWidths.decision}>{canJudge ? <DecisionMenu key={`${study.id}:${study.currentCriteria.join("|")}`} study={study} inclusionCriteria={inclusionCriteria} exclusionCriteria={exclusionCriteria} onJudge={onJudge} /> : <Text fontSize="sm" color="gray.400" textAlign="center">—</Text>}</Td>}
+              {columnsVisible.decision !== false && <Td sx={tdSX} w={columnWidths.decision}>{canJudge ? <DecisionMenu key={`${study.id}:${study.currentCriteria.join("|")}`} study={study} inclusionCriteria={inclusionCriteria} exclusionCriteria={exclusionCriteria} onJudge={onJudge} setShowDuplicationModal={setShowDuplicationModal} setStudyIdToDuplicate={setStudyIdToDuplicate} /> : <Text fontSize="sm" color="gray.400" textAlign="center">—</Text>}</Td>}
               {columnsVisible.finalStatus !== false && <Td sx={tdSX} w={columnWidths.finalStatus}><Status status={study.finalStatus} label={t(`statuses.${study.finalStatus}`)} /></Td>}
             </Tr>)}
           </Tbody>
         </Table>
       </TableContainer>
       {showPagination && <PaginationControl itensPerPage={pagination.itensPerPage} currentPage={pagination.currentPage} quantityOfPages={pagination.quantityOfPages} handleNextPage={pagination.handleNextPage} handlePrevPage={pagination.handlePrevPage} handleBackToInitial={pagination.handleBackToInitial} handleGoToFinal={pagination.handleGoToFinal} changeQuantityOfItens={pagination.changeQuantityOfItens} />}
+      {showDuplicationModal && <DuplicationModal studyId={studyIdToDuplicate} setShowDuplicationModal={setShowDuplicationModal} onDuplication={onDuplication} />}
     </Box>
   );
 }

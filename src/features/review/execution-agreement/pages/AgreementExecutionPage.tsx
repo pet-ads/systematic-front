@@ -26,6 +26,7 @@ import useToaster from "@components/feedback/Toaster";
 import usePaginationState from "@features/shared/hooks/usePaginationState";
 import AgreementVisibilityControl from "../components/AgreementTable/AgreementVisibilityControl";
 import { inputconteiner } from "@features/review/shared/styles/executionStyles";
+import useSendDuplicatedStudies from "@features/review/shared/services/useSendDuplicatedStudies";
 
 type AgreementStage = "selection" | "extraction";
 
@@ -169,6 +170,30 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
     }
   };
 
+  const handleDuplication = async (
+    duplicatedStudyId: number,
+    originalStudyId: number,
+  ) => {
+    const page = stage === "extraction" ? "Extraction" : "Selection";
+    const { sendDuplicatedStudies } = useSendDuplicatedStudies({
+      firstSelected: duplicatedStudyId,
+      duplicatedStudies: [originalStudyId],
+      page
+    });
+    try {
+      await sendDuplicatedStudies();
+      toast({ title: t("judge.toast.successTitle"), status: "success" });
+    } catch {
+      toast({
+        title: t("judge.toast.errorTitle"),
+        description: t("judge.toast.errorDesc"),
+        status: "error",
+      });
+    } finally {
+      await reloadStudies();
+    }
+  };
+
   const renderTable = (tableStudies: AgreementStudy[], showPagination = true) => (
     <AgreementTable
       studies={tableStudies}
@@ -181,6 +206,7 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
       sortConfig={sortConfig}
       onSort={handleSort}
       onJudge={handleJudge}
+      onDuplication={handleDuplication}
       showPagination={showPagination}
     />
   );
