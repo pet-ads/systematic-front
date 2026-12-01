@@ -219,7 +219,7 @@ function DecisionMenu({
           pt=".5rem"
           borderTop="1px solid #E2E8F0"
         >
-          {t("decisionMenu.confirm")}
+          {hasInclusion || hasExclusion ? t("decisionMenu.confirm") : t("decisionMenu.reset")}
         </MenuItem>
         <MenuItem
           closeOnSelect
