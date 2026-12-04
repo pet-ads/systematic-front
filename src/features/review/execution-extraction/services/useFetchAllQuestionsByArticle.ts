@@ -16,14 +16,15 @@ import type {
 } from "../types";
 import type { QuestionAnswer } from "./useFetchIncludedStudiesAnswers";
 
-export default function useFetchAllQuestionsByArticle() {
+export default function useFetchAllQuestionsByArticle(articleIdOverride?: number) {
   const [articlesStructureAnswers, setArticlesStructureAnswers] = useState<
     Record<number, ArticleAnswerStrucuture>
   >({});
 
   const studiesContext = useContext(StudyContext);
 
-  const articleId = studiesContext ? studiesContext.selectedArticleReview : -1;
+  const articleId = articleIdOverride
+    ?? (studiesContext ? studiesContext.selectedArticleReview : -1);
 
   const { question, mutate, isLoading } = useFetchIncludedStudiesAnswers({
     articleId,
