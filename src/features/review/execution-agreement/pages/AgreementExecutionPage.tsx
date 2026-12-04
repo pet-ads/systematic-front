@@ -27,6 +27,7 @@ import usePaginationState from "@features/shared/hooks/usePaginationState";
 import AgreementVisibilityControl from "../components/AgreementTable/AgreementVisibilityControl";
 import { inputconteiner } from "@features/review/shared/styles/executionStyles";
 import useSendDuplicatedStudies from "@features/review/shared/services/useSendDuplicatedStudies";
+import SelectLayout from "@features/review/shared/components/structure/LayoutButton";
 
 type AgreementStage = "selection" | "extraction";
 
@@ -304,6 +305,9 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
       <Box w="100%" px="1rem" py=".75rem" h="fit-content">
         <Flex w="100%" minH="2.5rem" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap=".5rem" mb="2rem">
           <Header text={t(`headers.${stage}`)} />
+          {renderDetailPanel && (
+            <SelectLayout handleChangeLayout={handleChangeLayout} layout={layout} />
+          )}
           <AgreementVisibilityControl stage={stage} />
         </Flex>
         {hasError && (
