@@ -10,27 +10,27 @@ import StudyContext from "@features/review/shared/context/StudiesContext";
 // Types
 import type { SendAnswerProps } from "../types";
 
-export function useSendBatchAnswers() {
+interface Options {
+  mode?: "default" | "agreement";
+  studyReviewId?: number;
+}
+
+export function useSendBatchAnswers({ mode = "default", studyReviewId }: Options = {}) {
   const studiesContext = useContext(StudyContext);
 
   const sendBatchAnswers = async ({ answers }: SendAnswerProps) => {
-    if (!studiesContext) {
-      console.warn(
-        "Context not available, cannot send answer from the question."
-      );
+    const targetId = studyReviewId ?? studiesContext?.selectedArticleReview;
+    if (targetId === undefined || targetId === null) {
+      console.warn("No study review selected, cannot send answers.");
       return;
     }
-    try {
-      const id = localStorage.getItem("systematicReviewId");
-      const path = `systematic-study/${id}/study-review/${studiesContext.selectedArticleReview}/batch-answer-question`;
-      await Axios.patch(path, {
-        answers,
-      });
-    } catch (error) {
-      console.log(error);
-    }
+    const id = localStorage.getItem("systematicReviewId");
+    const base = mode === "agreement"
+      ? `systematic-study/${id}/agreement/study-review`
+      : `systematic-study/${id}/study-review`;
+
+    await Axios.patch(`${base}/${targetId}/batch-answer-question`, { answers });
   };
-  return {
-    sendBatchAnswers,
-  };
+
+  return { sendBatchAnswers };
 }

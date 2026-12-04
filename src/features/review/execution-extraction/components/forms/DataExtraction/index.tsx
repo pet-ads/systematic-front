@@ -38,6 +38,8 @@ interface DataExtractionFormProps {
     type: FormType,
     response: AnswerProps,
   ) => void;
+  mode?: "default" | "agreement";
+  onSubmitted?: () => void | Promise<unknown>;
 }
 
 export default function DataExtraction({
@@ -45,6 +47,8 @@ export default function DataExtraction({
   questions,
   handlerUpdateAnswer,
   mutateQuestion,
+  mode,
+  onSubmitted
 }: DataExtractionFormProps) {
   const reviewId = localStorage.getItem("systematicReviewId");
   const { toGo } = useNavigation();
@@ -53,6 +57,9 @@ export default function DataExtraction({
   const { submitResponses } = useExtractionFormSubmission({
     responses: questions ?? {},
     onQuestionsMutated: mutateQuestion,
+    mode,
+    studyReviewId: currentId,
+    onSubmitted,
   });
 
   const hasAnyQuestion = questions && questions.extractionQuestions.length > 0;
