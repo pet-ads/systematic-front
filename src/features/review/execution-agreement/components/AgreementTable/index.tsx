@@ -62,6 +62,7 @@ interface AgreementTableProps {
   onDuplication:(duplicatedStudyId: number, originalStudyId: number) => Promise<void>;
   canJudge: boolean;
   showPagination?: boolean;
+  onRowClick?: (id: number) => void;
 }
 
 type HeaderKey = "id" | "title" | "author" | "year" | "reviewer" | "decision" | "finalStatus";
@@ -164,7 +165,7 @@ function DecisionMenu({
       <MenuButton as="button" className="ignore-row-click" border="1px solid #2E4B6C" borderRadius=".6rem" bg="white" color="#2E4B6C" px="1.1rem" py=".5rem" minW="8rem" whiteSpace="nowrap" style={{ width: "8rem", minWidth: "8rem", padding: ".5rem 1.1rem", borderRadius: ".6rem", boxShadow: "0 0 0 1px #2E4B6C", boxSizing: "border-box" }}>
         <Flex alignItems="center" justifyContent="space-between" gap=".6rem" whiteSpace="nowrap" overflow="visible"><Text fontSize="sm" flexShrink={0} whiteSpace="nowrap">{t("decisionMenu.judge")}</Text><ChevronDownIcon boxSize="1rem" flexShrink={0} /></Flex>
       </MenuButton>
-      <MenuList minW="12rem" zIndex={10} p=".25rem 0">
+      <MenuList className="ignore-row-click" minW="12rem" zIndex={10} p=".25rem 0">
         <Text px=".75rem" py=".2rem" fontSize="sm">{t("decisionMenu.inclusion")}</Text>
         {inclusionCriteria.map((criterion) => (
           <MenuItem key={criterion}>
@@ -319,7 +320,7 @@ function DuplicationModal({
   );
 }
 
-export default function AgreementTable({ studies, reviewers, inclusionCriteria, exclusionCriteria, pagination, columnsVisible, sortConfig, onSort, onJudge, onDuplication, canJudge, showPagination = true }: AgreementTableProps) {
+export default function AgreementTable({ studies, reviewers, inclusionCriteria, exclusionCriteria, pagination, columnsVisible, sortConfig, onSort, onJudge, onDuplication, canJudge, showPagination = true, onRowClick }: AgreementTableProps) {
   const window = useWindowWidth();
   const { t } = useTranslation("review/agreement");
   const [showDuplicationModal, setShowDuplicationModal] = useState(false);
@@ -366,7 +367,7 @@ export default function AgreementTable({ studies, reviewers, inclusionCriteria, 
                 </Td>
               </Tr>
             )}
-            {sortedStudies.map((study) => <Tr key={study.id} p="0">
+            {sortedStudies.map((study) => <Tr key={study.id} p="0" cursor={onRowClick ? "pointer" : "default"} onClick={(e) => { if ((e.target as HTMLElement).closest(".ignore-row-click")) return; onRowClick?.(study.id); }}>
               <Td sx={{ ...tdSX, textAlign: "start" }} w={columnWidths.id}><Tooltip sx={tooltip} label={study.title} aria-label="Full ID" hasArrow><Text sx={{ ...collapsedSpanText, w: "auto", textAlign: "start" }}>{String(study.id).padStart(5, "0")}</Text></Tooltip></Td>
               {columnsVisible.title !== false && <Td sx={{ ...tdSX, textAlign: "start" }} pl="1rem" w={columnWidths.title}><Tooltip sx={tooltip} label={study.title} aria-label="Full Title" hasArrow><Text sx={{ ...collapsedSpanText, w: "auto", textAlign: "start" }}>{study.title}</Text></Tooltip></Td>}
               {columnsVisible.author !== false && <Td sx={{ ...tdSX, textAlign: "start" }} w={columnWidths.author}><Tooltip sx={tooltip} label={study.author} aria-label="Full Author" hasArrow><Text sx={{ ...collapsedSpanText, w: "auto", textAlign: "start" }}>{study.author}</Text></Tooltip></Td>}
