@@ -274,14 +274,10 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
   return (
     <FlexLayout navigationType="Accordion">
       <Box w="100%" px="1rem" py=".75rem" h="fit-content">
-        <Flex w="100%" h="2.5rem" justifyContent="space-between" alignItems="center" mb="2rem">
+        <Flex w="100%" minH="2.5rem" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap=".5rem" mb="2rem">
           <Header text={t(`headers.${stage}`)} />
+          <AgreementVisibilityControl stage={stage} />
         </Flex>
-        {stage === "selection" && (
-          <Box ml="-2rem" mr="-0.5rem" mb="1rem">
-            <AgreementVisibilityControl />
-          </Box>
-        )}
         {hasError && (
           <Alert status="warning" borderRadius="md" mb="1rem" w="100%">
             <AlertIcon />
