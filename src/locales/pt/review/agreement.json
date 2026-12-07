@@ -42,6 +42,7 @@
   },
   "visibility": {
     "title": "Visibilidade das telas de resolução",
+    "label": "Visibilidade desta tela",
     "selection": "Resolução de Seleção",
     "extraction": "Resolução de Extração",
     "options": {

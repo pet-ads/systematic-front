@@ -42,6 +42,7 @@
   },
   "visibility": {
     "title": "Agreement screens visibility",
+    "label": "Visibility of this screen",
     "selection": "Selection Agreement",
     "extraction": "Extraction Agreement",
     "options": {
