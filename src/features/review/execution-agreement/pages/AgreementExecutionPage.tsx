@@ -303,13 +303,23 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
   return (
     <FlexLayout navigationType="Accordion">
       <Box w="100%" px="1rem" py=".75rem" h="fit-content">
-        <Flex w="100%" minH="2.5rem" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap=".5rem" mb="2rem">
-          <Header text={t(`headers.${stage}`)} />
+      <Flex
+        w="100%"
+        minH="2.5rem"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap=".5rem"
+        mb="2rem"
+      >
+        <Header text={t(`headers.${stage}`)} />
+        <Flex alignItems="center" gap=".75rem">
+          <AgreementVisibilityControl stage={stage} />
           {renderDetailPanel && (
             <SelectLayout handleChangeLayout={handleChangeLayout} layout={layout} />
           )}
-          <AgreementVisibilityControl stage={stage} />
         </Flex>
+      </Flex>
         {hasError && (
           <Alert status="warning" borderRadius="md" mb="1rem" w="100%">
             <AlertIcon />
