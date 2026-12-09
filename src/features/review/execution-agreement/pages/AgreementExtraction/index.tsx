@@ -5,12 +5,13 @@ export default function AgreementExtraction() {
   return (
     <AgreementExecutionPage
       stage="extraction"
-      renderDetailPanel={(study, { canJudge, reloadStudies, onBackToTable }) => (
+      renderDetailPanel={(study, { canJudge, reloadStudies, onBackToTable, reviewerNames }) => (
         <AgreementExtractionForm
           study={study}
           canJudge={canJudge}
           onSubmitted={reloadStudies}
           onBackToTable={onBackToTable}
+          reviewerNames={reviewerNames}
         />
       )}
     />

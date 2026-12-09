@@ -8,12 +8,16 @@ import DataExtraction from "@features/review/execution-extraction/components/for
 import useFetchAllQuestionsByArticle from "@features/review/execution-extraction/services/useFetchAllQuestionsByArticle";
 import type { AgreementStudy } from "@features/review/execution-agreement/components/AgreementTable";
 import ExtractionDisabledMessage from "@features/review/execution-extraction/components/forms/ExtractionDisabledMessage";
+import useFetchAgreementReviewerAnswers from "@features/review/execution-agreement/services/useFetchAgreementReviewerAnswers";
+import ResolutionQuestion from "./ResolutionQuestion";
+import type { RenderQuestionArgs } from "@features/review/execution-extraction/components/forms/DataExtraction";
 
 interface Props {
     study?: AgreementStudy;
     canJudge: boolean;
     onSubmitted: () => void | Promise<unknown>;
     onBackToTable: () => void;
+    reviewerNames: Record<string, string>;
 }
 
 function TitleBar({ title, onBackToTable }: { title: string; onBackToTable: () => void }) {
@@ -52,10 +56,21 @@ function TitleBar({ title, onBackToTable }: { title: string; onBackToTable: () =
     );
 }
 
-export default function AgreementExtractionForm({ study, canJudge, onSubmitted, onBackToTable }: Props) {
-    const { t } = useTranslation("review/agreement");
-    const { question, currentArticleId, handlerUpdateAnswerStructure, mutateQuestion, isLoading } =
-        useFetchAllQuestionsByArticle({ mode: "agreement", studyReviewId: study?.id });
+export default function AgreementExtractionForm({ study, canJudge, onSubmitted, onBackToTable, reviewerNames }: Props) {
+  const { t } = useTranslation("review/agreement");
+  const { question, currentArticleId, handlerUpdateAnswerStructure, mutateQuestion, isLoading } =
+    useFetchAllQuestionsByArticle({ mode: "agreement", studyReviewId: study?.id });
+  const { reviews } = useFetchAgreementReviewerAnswers(study?.id);
+
+  const renderQuestion = (args: RenderQuestionArgs) => {
+    const source = args.typeform === "EXTRACTION" ? "formAnswers" : "robAnswers";
+    const reviewerRaws = reviews.map((r) => ({
+      reviewerId: r.reviewerId,
+      reviewerName: reviewerNames[r.reviewerId] ?? r.reviewerId.slice(0, 8),
+      raw: r[source]?.[args.questionId],
+    }));
+    return <ResolutionQuestion {...args} reviewerRaws={reviewerRaws} />;
+  };
 
     if (!study) return <Message text={t("extraction.selectStudy")} />;
     if (!canJudge) return <Message text={t("extraction.onlyOwner")} />;
@@ -82,6 +97,7 @@ export default function AgreementExtractionForm({ study, canJudge, onSubmitted, 
                 handlerUpdateAnswer={handlerUpdateAnswerStructure}
                 mutateQuestion={mutateQuestion}
                 onSubmitted={onSubmitted}
+                renderQuestion={renderQuestion}
             />
         </Box>
     );

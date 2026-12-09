@@ -39,6 +39,7 @@ interface AgreementExecutionPageProps {
       canJudge: boolean;
       reloadStudies: () => Promise<unknown> | void;
       onBackToTable: () => void;
+      reviewerNames: Record<string, string>;
     },
   ) => ReactNode;
 }
@@ -261,6 +262,7 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
           canJudge,
           reloadStudies,
           onBackToTable: () => handleChangeLayout("table"),
+          reviewerNames: nameById,
         })
       : <Box h="100%" />;
 
