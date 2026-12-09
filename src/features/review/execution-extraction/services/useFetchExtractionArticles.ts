@@ -60,6 +60,10 @@ const useFetchExtractionArticles = ({
     selectionStatus: "INCLUDED",
   };
 
+  if (userId) {
+    queryParams.stage = "EXTRACTION";
+  }
+
   if (search) {
     queryParams[searchField] = search;
   }

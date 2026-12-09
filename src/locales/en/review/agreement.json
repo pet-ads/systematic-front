@@ -73,5 +73,10 @@
     "placeholder": "Study ID",
     "back": "Back",
     "submit": "Submit"
+  },
+  "resolution": {
+    "reviewerAnswers": "{{code}} · Reviewers' answers",
+    "union": "Union",
+    "intersection": "Intersection"
   }
 }

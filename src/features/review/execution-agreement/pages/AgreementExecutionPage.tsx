@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, AlertIcon, Box, Flex } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
-import { useContext } from "react";
+import { useContext, ReactNode } from "react";
 
 import Header from "../../../../components/structure/Header/Header";
 import FlexLayout from "../../../../components/structure/Flex/Flex";
@@ -27,10 +27,24 @@ import usePaginationState from "@features/shared/hooks/usePaginationState";
 import AgreementVisibilityControl from "../components/AgreementTable/AgreementVisibilityControl";
 import { inputconteiner } from "@features/review/shared/styles/executionStyles";
 import useSendDuplicatedStudies from "@features/review/shared/services/useSendDuplicatedStudies";
+import SelectLayout from "@features/review/shared/components/structure/LayoutButton";
 
 type AgreementStage = "selection" | "extraction";
 
-export default function AgreementExecutionPage({ stage }: { stage: AgreementStage }) {
+interface AgreementExecutionPageProps {
+  stage: AgreementStage;
+  renderDetailPanel?: (
+    study: AgreementStudy | undefined,
+    ctx: {
+      canJudge: boolean;
+      reloadStudies: () => Promise<unknown> | void;
+      onBackToTable: () => void;
+      reviewerNames: Record<string, string>;
+    },
+  ) => ReactNode;
+}
+
+export default function AgreementExecutionPage({ stage, renderDetailPanel }: AgreementExecutionPageProps) {
   const window = useWindowWidth();
   const context = useContext(AppContext);
   const { sidebarState, setSidebarState } = context ?? {};
@@ -51,8 +65,9 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
   const toast = useToaster();
   const [searchString, setSearchString] = useState("");
   const [searchField, setSearchField] = useState<SearchField>("title");
+  const [focusedStudyId, setFocusedStudyId] = useState<number | null>(null);
   const { value: selectedStatus, handleChange: handleStatusChange } = useInputState<string | null>(null);
-  const { layout } = useLayoutPage();
+  const { layout, handleChangeLayout } = useLayoutPage();
   const [columnsVisible, setColumnsVisible] = useState<Record<string, boolean>>({
     id: true,
     title: true,
@@ -140,6 +155,14 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
     return { ...study, reviewerDecisions, reviewerCriteria };
   });
 
+  const focusedStudy =
+    visibleStudies.find((s) => s.id === focusedStudyId) ?? visibleStudies[0];
+
+  const handleRowClick = (id: number) => {
+    setFocusedStudyId(id);
+    if (layout === "table") handleChangeLayout(window > 1000 ? "vertical" : "horizontal");
+  };
+
   const paginationWithTotal = {
     ...pagination,
     totalElements: filteredStudies.length,
@@ -208,6 +231,7 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
       onJudge={handleJudge}
       onDuplication={handleDuplication}
       showPagination={showPagination}
+      onRowClick={renderDetailPanel ? handleRowClick : undefined}
     />
   );
 
@@ -232,8 +256,15 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
   ];
 
   const renderLayout = (currentLayout: ViewModel) => {
-    const study = visibleStudies[0];
-    const articlePreview = <Box h="100%" />;
+    const study = focusedStudy;
+    const articlePreview = renderDetailPanel
+      ? renderDetailPanel(study, {
+          canJudge,
+          reloadStudies,
+          onBackToTable: () => handleChangeLayout("table"),
+          reviewerNames: nameById,
+        })
+      : <Box h="100%" />;
 
     if (currentLayout === "horizontal" || currentLayout === "horizontal-invert") {
       const tablePanel = <Box flex="1" minH="0" overflow="hidden">{renderTable(visibleStudies)}</Box>;
@@ -274,10 +305,23 @@ export default function AgreementExecutionPage({ stage }: { stage: AgreementStag
   return (
     <FlexLayout navigationType="Accordion">
       <Box w="100%" px="1rem" py=".75rem" h="fit-content">
-        <Flex w="100%" minH="2.5rem" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap=".5rem" mb="2rem">
-          <Header text={t(`headers.${stage}`)} />
+      <Flex
+        w="100%"
+        minH="2.5rem"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap=".5rem"
+        mb="2rem"
+      >
+        <Header text={t(`headers.${stage}`)} />
+        <Flex alignItems="center" gap=".75rem">
           <AgreementVisibilityControl stage={stage} />
+          {renderDetailPanel && (
+            <SelectLayout handleChangeLayout={handleChangeLayout} layout={layout} />
+          )}
         </Flex>
+      </Flex>
         {hasError && (
           <Alert status="warning" borderRadius="md" mb="1rem" w="100%">
             <AlertIcon />
