@@ -60,22 +60,20 @@ export default function useFetchAllQuestionsByArticle({
   ) => {
     const key = type === "EXTRACTION" ? "extractionQuestions" : "robQuestions";
 
-    const article = articlesStructureAnswers[articleId];
-    if (!article) return;
+    setArticlesStructureAnswers((prev) => {
+      const article = prev[articleId];
+      if (!article) return prev;
 
-    const updatedQuestions = article[key].map((quest) =>
-      quest.questionId === questionId ? { ...quest, answer: response } : quest,
-    );
-
-    const updatedArticle: ArticleAnswerStrucuture = {
-      ...article,
-      [key]: updatedQuestions,
-    };
-
-    setArticlesStructureAnswers((prev) => ({
-      ...prev,
-      [articleId]: updatedArticle,
-    }));
+      return {
+        ...prev,
+        [articleId]: {
+          ...article,
+          [key]: article[key].map((quest) =>
+            quest.questionId === questionId ? { ...quest, answer: response } : quest,
+          ),
+        },
+      };
+    });
   };
 
   useEffect(() => {
