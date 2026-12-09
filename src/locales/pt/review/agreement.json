@@ -73,5 +73,10 @@
     "placeholder": "ID do estudo",
     "back": "Voltar",
     "submit": "Enviar"
+  },
+  "resolution": {
+    "reviewerAnswers": "{{code}} · Respostas dos revisores",
+    "union": "União",
+    "intersection": "Interseção"
   }
 }
