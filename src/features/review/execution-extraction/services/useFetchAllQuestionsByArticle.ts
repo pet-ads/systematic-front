@@ -6,6 +6,7 @@ import StudyContext from "@features/review/shared/context/StudiesContext";
 
 // Hooks
 import useFetchIncludedStudiesAnswers from "./useFetchIncludedStudiesAnswers";
+import useFetchReviewerStudyAnswers from "./useFetchReviewerStudyAnswers";
 
 // Types
 import type {
@@ -16,18 +17,38 @@ import type {
 } from "../types";
 import type { QuestionAnswer } from "./useFetchIncludedStudiesAnswers";
 
-export default function useFetchAllQuestionsByArticle(articleIdOverride?: number) {
+interface Options {
+  mode?: "reviewer" | "agreement";
+  studyReviewId?: number;
+}
+
+export default function useFetchAllQuestionsByArticle({
+  mode = "reviewer",
+  studyReviewId,
+}: Options = {}) {
   const [articlesStructureAnswers, setArticlesStructureAnswers] = useState<
     Record<number, ArticleAnswerStrucuture>
   >({});
 
   const studiesContext = useContext(StudyContext);
+  const isReviewer = mode === "reviewer";
 
-  const articleId = articleIdOverride
-    ?? (studiesContext ? studiesContext.selectedArticleReview : -1);
+  const articleId =
+    studyReviewId ?? (studiesContext ? studiesContext.selectedArticleReview : -1);
 
-  const { question, mutate, isLoading } = useFetchIncludedStudiesAnswers({
-    articleId,
+  const {
+    question,
+    mutate,
+    isLoading: isLoadingQuestions,
+  } = useFetchIncludedStudiesAnswers({ articleId });
+
+  const {
+    answers: reviewerAnswers,
+    isLoading: isLoadingReviewer,
+    mutate: mutateReviewer,
+  } = useFetchReviewerStudyAnswers({
+    studyReviewId: articleId,
+    enabled: isReviewer,
   });
 
   const handlerUpdateAnswerStructure = (
@@ -80,21 +101,29 @@ export default function useFetchAllQuestionsByArticle(articleIdOverride?: number
 
   useEffect(() => {
     if (!question) return;
+    if (isReviewer && !reviewerAnswers) return;
 
-    const mapToStructure = (questions: QuestionAnswer[]): AnswerStrucuture[] =>
+    const mapToStructure = (
+      questions: QuestionAnswer[],
+      reviewerMap?: Record<string, string>,
+    ): AnswerStrucuture[] =>
       questions.map((quest) => {
-        let formattedAnswer = quest.answer;
+        const rawAnswer: QuestionAnswer["answer"] = isReviewer
+          ? (reviewerMap?.[quest.questionId] ?? null)
+          : quest.answer;
 
-        if (quest.type === "LABELED_SCALE" && quest.answer) {
-          formattedAnswer = formatLabel(quest.answer as string);
+        let formattedAnswer = rawAnswer;
+
+        if (quest.type === "LABELED_SCALE" && rawAnswer) {
+          formattedAnswer = formatLabel(rawAnswer as string);
         }
 
         if (
           quest.type === "PICK_MANY" &&
-          quest.answer &&
-          typeof quest.answer != "number"
+          rawAnswer &&
+          typeof rawAnswer != "number"
         ) {
-          formattedAnswer = formatAnswer(quest.answer);
+          formattedAnswer = formatAnswer(rawAnswer);
         }
 
         return {
@@ -109,21 +138,30 @@ export default function useFetchAllQuestionsByArticle(articleIdOverride?: number
       });
 
     const structuredAnswers: ArticleAnswerStrucuture = {
-      extractionQuestions: mapToStructure(question.extractionQuestions),
-      robQuestions: mapToStructure(question.robQuestions),
+      extractionQuestions: mapToStructure(
+        question.extractionQuestions,
+        reviewerAnswers?.formAnswers,
+      ),
+      robQuestions: mapToStructure(
+        question.robQuestions,
+        reviewerAnswers?.qualityAnswers,
+      ),
     };
 
     setArticlesStructureAnswers((prev) => ({
       ...prev,
       [articleId]: structuredAnswers,
     }));
-  }, [question, articleId]);
+  }, [question, reviewerAnswers, articleId, isReviewer]);
+
+  // Após enviar, revalida de onde as respostas realmente vêm
+  const mutateQuestion = () => (isReviewer ? mutateReviewer() : mutate());
 
   return {
     question: articlesStructureAnswers,
     currentArticleId: articleId,
     handlerUpdateAnswerStructure,
-    mutateQuestion: mutate,
-    isLoading,
+    mutateQuestion,
+    isLoading: isLoadingQuestions || (isReviewer && isLoadingReviewer),
   };
 }

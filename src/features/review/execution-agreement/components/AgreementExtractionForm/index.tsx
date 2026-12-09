@@ -55,7 +55,7 @@ function TitleBar({ title, onBackToTable }: { title: string; onBackToTable: () =
 export default function AgreementExtractionForm({ study, canJudge, onSubmitted, onBackToTable }: Props) {
     const { t } = useTranslation("review/agreement");
     const { question, currentArticleId, handlerUpdateAnswerStructure, mutateQuestion, isLoading } =
-        useFetchAllQuestionsByArticle(study?.id);
+        useFetchAllQuestionsByArticle({ mode: "agreement", studyReviewId: study?.id });
 
     if (!study) return <Message text={t("extraction.selectStudy")} />;
     if (!canJudge) return <Message text={t("extraction.onlyOwner")} />;
