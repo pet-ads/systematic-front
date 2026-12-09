@@ -45,7 +45,9 @@ export default function useFetchAgreementData(
         params: { size: 1000 },
       });
       const raw = res.data?.studyReviews ?? [];
-      const mapped: AgreementStudy[] = raw.map((s: any) => {
+      const mapped: AgreementStudy[] = raw.filter((s: any) =>
+        stage == "selection" || (stage == "extraction" && s.selectionStatus == "INCLUDED")
+      ).map((s: any) => {
         const rawStatus = String(
           (stage === "selection" ? s.selectionStatus : s.extractionStatus) ??
             "UNCLASSIFIED"
