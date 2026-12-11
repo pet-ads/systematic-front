@@ -43,9 +43,12 @@ export default function useFetchCriteriaForFocusedArticle({
   const exclusion = useFetchExclusionCriteria();
   const toast = useToaster();
 
+  const params = new URLSearchParams({ id: String(articleId), size: "1" });
+  if (page === "Extraction") params.set("selectionStatus", "INCLUDED");
+
   const path =
     systematicStudy && reviewerId && articleId !== -1
-      ? `systematic-study/${systematicStudy}/study-review/search?id=${articleId}&stage=${page.toUpperCase()}&size=1`
+      ? `systematic-study/${systematicStudy}/study-review/search?${params.toString()}`
       : null;
 
   const { data, isLoading, error, mutate } = useSWR<ReviewerCriteriaResponse>(
