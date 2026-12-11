@@ -17,6 +17,11 @@ interface ReviewerCriteriaResponse {
   extractionCriteria?: string[] | null;
 }
 
+interface StudyReviewSearchResponse {
+  studyReviews: ReviewerCriteriaResponse[];
+}
+
+
 interface ArticleCriteria {
   inclusionCriteria: string[];
   exclusionCriteria: string[];
@@ -40,7 +45,7 @@ export default function useFetchCriteriaForFocusedArticle({
 
   const path =
     systematicStudy && reviewerId && articleId !== -1
-      ? `systematic-study/${systematicStudy}/study-review/reviewer/${reviewerId}/${articleId}?stage=${page.toUpperCase()}`
+      ? `systematic-study/${systematicStudy}/study-review/search?id=${articleId}&stage=${page.toUpperCase()}&size=1`
       : null;
 
   const { data, isLoading, error, mutate } = useSWR<ReviewerCriteriaResponse>(
@@ -62,8 +67,8 @@ export default function useFetchCriteriaForFocusedArticle({
 
   async function fetchReviewerCriteria(requestPath: string) {
     try {
-      const response = await Axios.get<ReviewerCriteriaResponse>(requestPath);
-      return response.data;
+      const response = await Axios.get<StudyReviewSearchResponse>(requestPath);
+      return response.data.studyReviews[0];
     } catch (error) {
       console.error("Error fetching reviewer criteria", error);
       throw error;
