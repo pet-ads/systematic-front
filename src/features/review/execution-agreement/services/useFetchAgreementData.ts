@@ -41,7 +41,7 @@ export default function useFetchAgreementData(
   const loadStudies = useCallback(async () => {
     if (!id) return;
     try {
-      const res = await Axios.get(`systematic-study/${id}/study-review/search`, {
+      const res = await Axios.get(`systematic-study/${id}/study-review/search?scope=AGREEMENT`, {
         params: { size: 1000 },
       });
       const raw = res.data?.studyReviews ?? [];
