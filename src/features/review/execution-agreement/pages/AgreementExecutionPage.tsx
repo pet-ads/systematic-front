@@ -225,7 +225,7 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
       inclusionCriteria={inclusionCriteria}
       exclusionCriteria={exclusionCriteria}
       pagination={paginationWithTotal}
-      columnsVisible={columnsVisible}
+      columnsVisible={visibleColumns}
       sortConfig={sortConfig}
       onSort={handleSort}
       onJudge={handleJudge}
@@ -242,6 +242,7 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
     }));
   };
 
+  const visibleColumns = canJudge ? columnsVisible : { ...columnsVisible, decision: false };
   const toggleColumnVisibility = (column: string) => {
     setColumnsVisible((current) => ({ ...current, [column]: !current[column] }));
   };
@@ -251,7 +252,7 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
     { key: "author", label: t("columns.author") },
     { key: "year", label: t("columns.year") },
     ...reviewerColumns.map((r) => ({ key: r, label: r })),
-    { key: "decision", label: t("columns.decision") },
+    ...(canJudge ? [{ key: "decision", label: t("columns.decision") }] : []),
     { key: "finalStatus", label: t("columns.finalStatus") },
   ];
 
@@ -360,9 +361,9 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
             ml={{ base: "0%", md: "-35%", lg: "0%" }}
           >
             <ColumnVisibilityMenu
-              columnsVisible={columnsVisible}
+              columnsVisible={visibleColumns}
               customColumns={agreementColumns}
-              customColumnsVisible={columnsVisible}
+              customColumnsVisible={visibleColumns}
               toggleCustomColumnVisibility={toggleColumnVisibility}
             />
             <StatusSelect
