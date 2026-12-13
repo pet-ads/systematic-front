@@ -56,6 +56,7 @@ const useFetchExtractionArticles = ({
     page,
     size,
     selectionStatus: "INCLUDED",
+    stage: "EXTRACTION",
   };
 
   if (search) {

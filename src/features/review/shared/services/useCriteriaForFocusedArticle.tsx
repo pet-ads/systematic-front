@@ -43,7 +43,7 @@ export default function useFetchCriteriaForFocusedArticle({
   const exclusion = useFetchExclusionCriteria();
   const toast = useToaster();
 
-  const params = new URLSearchParams({ id: String(articleId), size: "1" });
+  const params = new URLSearchParams({ id: String(articleId), size: "1" , stage: page === "Selection" ? "SELECTION" : "EXTRACTION"});
   if (page === "Extraction") params.set("selectionStatus", "INCLUDED");
 
   const path =

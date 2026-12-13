@@ -53,6 +53,7 @@ const useFetchSelectionArticles = ({
   const queryParams: Record<string, any> = {
     page,
     size,
+    stage: "SELECTION",
   };
 
   if (search) {
