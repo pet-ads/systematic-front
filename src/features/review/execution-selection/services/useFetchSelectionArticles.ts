@@ -58,6 +58,10 @@ const useFetchSelectionArticles = ({
     size,
   };
 
+  if (userId) {
+    queryParams.stage = "SELECTION";
+  }
+
   if (search) {
     queryParams[searchField] = search;
   }

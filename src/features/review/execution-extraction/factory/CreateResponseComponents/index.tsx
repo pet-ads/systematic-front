@@ -1,5 +1,6 @@
 // External library
 import { ReactNode } from "react";
+import { Box } from "@chakra-ui/react";
 
 // Components
 import TextualResponse from "../../components/forms/DataExtraction/subcomponents/responses/Textual/index.tsx";
@@ -14,6 +15,14 @@ import { useFetchQuestionById } from "@features/review/shared/hooks/useFetchQues
 // Types
 import { CreateResponseProps, TypeOfQuestions } from "../../types.ts";
 
+export interface ResolutionConstraints {
+  options?: string[];
+  scaleValues?: Set<number>;
+  min?: number;
+  max?: number
+  locked?: boolean;
+}
+
 export default function CreateResponseComponent({
   articleId,
   questionId,
@@ -21,7 +30,8 @@ export default function CreateResponseComponent({
   answer,
   updateResponse,
   isInvalid = false,
-}: CreateResponseProps) {
+  constraints,
+}: CreateResponseProps & { constraints?: ResolutionConstraints }) {
   const question = useFetchQuestionById({
     questionId,
     type: typeform,
@@ -49,8 +59,8 @@ export default function CreateResponseComponent({
         key={question.code}
         question={`${question.code}: ${question.description}`}
         answer={answer.value as string}
-        minValue={question.lower}
-        maxValue={question.higher}
+        minValue={constraints?.min ?? question.lower}
+        maxValue={constraints?.max ?? question.higher}
         isInvalid={isInvalid}
         onResponse={(response) =>
           updateResponse(articleId, questionId, typeform, {
@@ -64,7 +74,15 @@ export default function CreateResponseComponent({
       <LabeledList
         key={question.code}
         question={`${question.code}: ${question.description}`}
-        scales={question.scales}
+        scales={
+          constraints?.scaleValues
+            ? Object.fromEntries(
+                Object.entries(question.scales ?? {}).filter(([, value]) =>
+                  constraints.scaleValues!.has(Number(value)),
+                ),
+              )
+            : question.scales
+        }
         answer={answer.value as { name: string; value: number }}
         isInvalid={isInvalid}
         onResponse={(response) =>
@@ -79,7 +97,7 @@ export default function CreateResponseComponent({
       <DropdownList
         key={question.code}
         question={`${question.code}: ${question.description}`}
-        options={question.options || []}
+        options={constraints?.options ?? (question.options || [])}
         answer={answer.value as string}
         isInvalid={isInvalid}
         onResponse={(response) =>
@@ -107,5 +125,13 @@ export default function CreateResponseComponent({
     ),
   };
 
-  return questionTypesMap[question.questionType as TypeOfQuestions];
+  const node = questionTypesMap[question.questionType as TypeOfQuestions];
+
+  return constraints?.locked ? (
+    <Box pointerEvents="none" opacity={0.65} aria-disabled="true">
+      {node}
+    </Box>
+  ) : (
+    node
+  );
 }

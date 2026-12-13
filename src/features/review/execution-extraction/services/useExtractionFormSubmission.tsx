@@ -16,16 +16,22 @@ import type { AnswerStrucuture, ArticleAnswerStrucuture } from "../types";
 interface UseFormSubmissionProps {
   responses: ArticleAnswerStrucuture;
   onQuestionsMutated: () => void;
+  mode?: "default" | "agreement";
+  studyReviewId?: number;
+  onSubmitted?: () => void | Promise<unknown>;
 }
 
 export function useExtractionFormSubmission({
   responses,
   onQuestionsMutated,
+  mode = "default",
+  studyReviewId,
+  onSubmitted,
 }: UseFormSubmissionProps) {
   const toast = useToaster();
   const studiesContext = useContext(StudyContext);
   const { articleInFocus } = useFocusedArticle({ page: "Extraction" });
-  const { sendBatchAnswers } = useSendBatchAnswers();
+  const { sendBatchAnswers } = useSendBatchAnswers({ mode, studyReviewId });
 
   const { extractionQuestions, robQuestions } = responses;
 
@@ -72,10 +78,12 @@ export function useExtractionFormSubmission({
       await sendBatchAnswers({ answers: mapAnswersToPayload(combinedAnswers) });
 
       onQuestionsMutated();
-      await updateStudyStatus();
 
-      if (studiesContext) {
-        studiesContext.reloadArticles("Extraction");
+      if (mode === "default") {
+        await updateStudyStatus();
+        if (studiesContext) studiesContext.reloadArticles("Extraction");
+      } else {
+        await onSubmitted?.();
       }
 
       toast({

@@ -125,5 +125,13 @@
                 "description": "Todos os estudos já foram atribuídos ou não há estudos para serem atribuídos."
             }
         }
+    },
+    "buttonForStudiesView": {
+        "text": "Ver estudos"
+    },
+    "allStudies": {
+        "header": "Todos os estudos",
+        "back": "Voltar",
+        "loadError": "Não foi possível carregar os estudos. Tente novamente."
     }
 }

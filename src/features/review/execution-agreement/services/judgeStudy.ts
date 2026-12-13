@@ -23,6 +23,23 @@ export async function judgeStudy({
 
   const base = `systematic-study/${id}/agreement/study-review`;
 
+  if (criteria.length === 0) {
+    await Axios.patch(`${base}/remove-criteria/${studyReviewId}`, {
+      criteria: currentCriteria,
+      stage: stage.toUpperCase(),
+    });
+
+    await Axios.patch(
+      `${base}/${stage === "selection" ? "selection-status" : "extraction-status"}`,
+      {
+        studyReviewId: [studyReviewId],
+        status: "UNCLASSIFIED",
+        criteria,
+      }
+    );
+    return;
+  }
+
   const staleCriteria = currentCriteria.filter((c) => !criteria.includes(c));
   if (staleCriteria.length > 0) {
     await Axios.patch(`${base}/remove-criteria/${studyReviewId}`, {

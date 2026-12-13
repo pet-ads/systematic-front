@@ -13,7 +13,7 @@ export const dataBaseconteiner = {
   boxSizing: "border-box",
   width: "95%",
   gap: "4rem",
-  margin: "3rem auto",
+  margin: "1rem auto",
   padding: "1rem",
 };
 
