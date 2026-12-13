@@ -24,7 +24,7 @@ function TitleBar({ title, onBackToTable }: { title: string; onBackToTable: () =
     const { t } = useTranslation("review/execution-selection");
 
     return (
-        <Flex alignItems="center" justifyContent="space-between" gap="1rem" pl="2.5rem" pt="1rem" pr="1rem">
+        <Flex alignItems="center" justifyContent="space-between" gap="1rem" pl="2.5rem" pt="1rem" pr="1rem" flexShrink={0}>
             <Flex
                 flex="1"
                 minW="0"
@@ -88,18 +88,20 @@ export default function AgreementExtractionForm({ study, canJudge, onSubmitted, 
     if (!questions) return <Message text={t("extraction.loading")} />;
 
     return (
-        <Box w="100%" h="100%" bg="white" overflowY="auto" borderRadius="1rem">
+        <Flex direction="column" w="100%" h="100%" bg="white" borderRadius="1rem" overflow="hidden">
             <TitleBar title={study.title} onBackToTable={onBackToTable} />
-            <DataExtraction
-                mode="agreement"
-                currentId={currentArticleId}
-                questions={questions}
-                handlerUpdateAnswer={handlerUpdateAnswerStructure}
-                mutateQuestion={mutateQuestion}
-                onSubmitted={onSubmitted}
-                renderQuestion={renderQuestion}
-            />
-        </Box>
+            <Box flex="1" minH="0">
+                <DataExtraction
+                    mode="agreement"
+                    currentId={currentArticleId}
+                    questions={questions}
+                    handlerUpdateAnswer={handlerUpdateAnswerStructure}
+                    mutateQuestion={mutateQuestion}
+                    onSubmitted={onSubmitted}
+                    renderQuestion={renderQuestion}
+                />
+            </Box>
+        </Flex>
     );
 }
 
