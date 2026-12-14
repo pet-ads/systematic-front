@@ -82,5 +82,10 @@
     "intersectionHint": "Marca só as opções escolhidas por todos os revisores",
     "min": "mínimo",
     "max": "máximo"
+  },
+  "form": {
+    "loading": "Carregando...",
+    "selectStudy": "Nenhum estudo selecionado",
+    "onlyOwner": "Apenas o dono pode mudar as respostas"
   }
 }

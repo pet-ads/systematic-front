@@ -72,8 +72,8 @@ export default function AgreementExtractionForm({ study, canJudge, onSubmitted, 
     return <ResolutionQuestion {...args} reviewerRaws={reviewerRaws} />;
   };
 
-    if (!study) return <Message text={t("extraction.selectStudy")} />;
-    if (!canJudge) return <Message text={t("extraction.onlyOwner")} />;
+    if (!study) return <Message text={t("form.selectStudy")} />;
+    if (!canJudge) return <Message text={t("form.onlyOwner")} />;
     if (study.finalStatus !== "included") {
         return (
             <Box w="100%" h="100%" bg="white" overflowY="auto" borderRadius="1rem">
@@ -85,7 +85,7 @@ export default function AgreementExtractionForm({ study, canJudge, onSubmitted, 
     if (isLoading) return <SkeletonLoader height="100%" width="100%" />;
 
     const questions = question[currentArticleId];
-    if (!questions) return <Message text={t("extraction.loading")} />;
+    if (!questions) return <Message text={t("form.loading")} />;
 
     return (
         <Flex direction="column" w="100%" h="100%" bg="white" borderRadius="1rem" overflow="hidden">

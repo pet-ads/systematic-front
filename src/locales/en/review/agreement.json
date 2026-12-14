@@ -82,5 +82,10 @@
     "intersectionHint": "Selects only the options chosen by all reviewers",
     "min": "minimum",
     "max": "maximum"
+  },
+  "form": {
+    "loading": "Loading...",
+    "selectStudy": "No study selected",
+    "onlyOwner": "Only the owner can change the answers"
   }
 }
