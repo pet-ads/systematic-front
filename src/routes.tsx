@@ -4,6 +4,7 @@ import { RouteObject, useRoutes } from "react-router-dom";
 // Guard Component
 import ProtectedRoute from "@features/auth/guards/ProtectedRoute";
 import AgreementRoute from "@features/review/execution-agreement/guards/AgreementRoute";
+import CollaborationRoute from "@features/review/planning-protocol/guards/CollaborationRoute";
 
 // Pages Components
 
@@ -118,7 +119,11 @@ const routesList: RouteObject[] = [
   },
   {
     path: "/review/planning/protocol/collaboration/:id",
-    element: <ProtectedRoute element={<Collaboration />} />,
+    element: (
+      <ProtectedRoute
+        element={<CollaborationRoute element={<Collaboration />} />}
+      />
+    ),
   },
   {
     path: "/review/execution/identification",
