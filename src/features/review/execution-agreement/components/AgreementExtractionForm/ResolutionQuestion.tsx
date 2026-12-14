@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Box, Button, Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text, Tooltip } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 
 import CreateResponseComponent, {
@@ -151,22 +151,26 @@ export default function ResolutionQuestion({ questionType, reviewerRaws, ...resp
                 ))}
                 {questionType === "PICK_MANY" && (
                 <Flex gap=".5rem" mt=".6rem">
-                    <Button
-                    size="sm"
-                    variant="outline"
-                    isDisabled={!definition?.options}
-                    onClick={() => applyMultiple("union")}
-                    >
-                    {t("resolution.union")}
-                    </Button>
-                    <Button
-                    size="sm"
-                    variant="outline"
-                    isDisabled={!definition?.options}
-                    onClick={() => applyMultiple("intersection")}
-                    >
-                    {t("resolution.intersection")}
-                    </Button>
+                    <Tooltip label={t("resolution.unionHint")} hasArrow shouldWrapChildren>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            isDisabled={!definition?.options}
+                            onClick={() => applyMultiple("union")}
+                        >
+                            {t("resolution.union")}
+                        </Button>
+                    </Tooltip>
+                    <Tooltip label={t("resolution.intersectionHint")} hasArrow shouldWrapChildren>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            isDisabled={!definition?.options}
+                            onClick={() => applyMultiple("intersection")}
+                        >
+                            {t("resolution.intersection")}
+                        </Button>
+                    </Tooltip>
                 </Flex>
                 )}
             </Box>

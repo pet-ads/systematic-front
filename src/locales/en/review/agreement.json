@@ -76,7 +76,9 @@
   },
   "resolution": {
     "reviewerAnswers": "{{code}} · Reviewers' answers",
-    "union": "Union",
-    "intersection": "Intersection"
+    "union": "All selected",
+    "unionHint": "Selects every option chosen by at least one reviewer",
+    "intersection": "Only common ones",
+    "intersectionHint": "Selects only the options chosen by all reviewers"
   }
 }
