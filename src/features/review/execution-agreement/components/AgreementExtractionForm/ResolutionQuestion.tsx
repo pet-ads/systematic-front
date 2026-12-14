@@ -64,6 +64,24 @@ export default function ResolutionQuestion({ questionType, reviewerRaws, ...resp
         : [],
     );
 
+    const numberRange =
+    questionType === "NUMBERED_SCALE"
+        ? resolveNumberRange(answers.map((a) => ({ ...a, value: Number(a.value) })))
+        : null;
+
+    const displayedAnswers =
+        questionType === "NUMBERED_SCALE"
+            ? [...answers].sort((a, b) => Number(a.value) - Number(b.value))
+            : answers;
+
+    const rangeLabel = (value: string) => {
+        if (!numberRange || numberRange.locked) return "";
+        const n = Number(value);
+        if (n === numberRange.min) return t("resolution.min");
+        if (n === numberRange.max) return t("resolution.max");
+        return "";
+    };
+
     let constraints: ResolutionConstraints | undefined;
     let preset: string | number | undefined;
 
@@ -91,14 +109,9 @@ export default function ResolutionQuestion({ questionType, reviewerRaws, ...resp
         }
         }
 
-        if (questionType === "NUMBERED_SCALE") {
-        const range = resolveNumberRange(
-            answers.map((a) => ({ ...a, value: Number(a.value) })),
-        );
-        if (range) {
-            constraints = { min: range.min, max: range.max, locked: range.locked };
-            if (range.locked) preset = String(range.min);
-        }
+        if (questionType === "NUMBERED_SCALE" && numberRange) {
+            constraints = { min: numberRange.min, max: numberRange.max, locked: numberRange.locked };
+            if (numberRange.locked) preset = String(numberRange.min);
         }
     }
 
@@ -144,10 +157,13 @@ export default function ResolutionQuestion({ questionType, reviewerRaws, ...resp
                 <Text fontSize="xs" fontWeight="semibold" color="gray.600" mb=".35rem">
                 {t("resolution.reviewerAnswers", { code: definition?.code ?? "" })}
                 </Text>
-                {answers.map((a) => (
-                <Text key={a.reviewerId} fontSize="sm">
-                    <strong>{a.reviewerName}:</strong> {display(questionType, a.value)}
-                </Text>
+                {displayedAnswers.map((a) => (
+                    <Text key={a.reviewerId} fontSize="sm">
+                        <strong>{a.reviewerName}:</strong> {display(questionType, a.value)}
+                        {rangeLabel(a.value) && (
+                            <Text as="span" color="gray.500"> ({rangeLabel(a.value)})</Text>
+                        )}
+                    </Text>
                 ))}
                 {questionType === "PICK_MANY" && (
                 <Flex gap=".5rem" mt=".6rem">
