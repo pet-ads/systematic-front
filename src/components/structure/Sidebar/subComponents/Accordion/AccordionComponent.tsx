@@ -19,6 +19,7 @@ import ProtocolAccordionSubItem from "./AccordionNavItem";
 // Hooks
 import useStructureReview from "@features/review/planning-protocol/services/useStructureReview";
 import useCanSeeAgreement from "@features/review/shared/hooks/useCanSeeAgreement";
+import { useCollaboratorPresence } from "@features/review/shared/hooks/useHasCollaborators";
 
 // Types
 type AccordionSection = "Planning" | "Execution" | "Summarization";
@@ -37,6 +38,7 @@ const AccordionComponent = () => {
   const id = localStorage.getItem("systematicReviewId");
   const { generalDefinition, isLoading } = useStructureReview();
   const canSeeAgreement = useCanSeeAgreement();
+  const { hasCollaborators } = useCollaboratorPresence();
 
   const location = useLocation();
 
@@ -110,10 +112,12 @@ const AccordionComponent = () => {
           path: `/review/planning/protocol/selection-and-extraction/${id}`,
           label: t("planning.selection"),
         },
-        {
-          path: `/review/planning/protocol/collaboration/${id}`,
-          label: t("planning.collaboration"),
-        },
+        ...(hasCollaborators !== false
+          ? [{
+              path: `/review/planning/protocol/collaboration/${id}`,
+              label: t("planning.collaboration"),
+            }]
+          : []),
         {
           path: `/review/planning/protocol/risk-of-bias-assessment/${id}`,
           label: t("planning.risk"),
@@ -151,7 +155,7 @@ const AccordionComponent = () => {
           : []),
       ],
     }),
-    [id, canSeeAgreement.selection, canSeeAgreement.extraction],
+    [id, canSeeAgreement.selection, canSeeAgreement.extraction, hasCollaborators, t],
   );
 
   return (
