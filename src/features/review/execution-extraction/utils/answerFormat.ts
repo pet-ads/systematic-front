@@ -17,3 +17,8 @@ export function formatAnswer(answer: string | string[] | null): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+export function parseLabel(label: string): { name: string; value: number } | null {
+  const match = label.match(/^(.+):\s*(\d+)$/);
+  return match ? { name: match[1].trim(), value: Number(match[2]) } : null;
+}

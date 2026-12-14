@@ -13,6 +13,9 @@ import useFocusedArticle from "../../shared/hooks/useFocusedArticle";
 // Types
 import type { AnswerStrucuture, ArticleAnswerStrucuture } from "../types";
 
+// Functions
+import { parseLabel } from "../utils/answerFormat";
+
 interface UseFormSubmissionProps {
   responses: ArticleAnswerStrucuture;
   onQuestionsMutated: () => void;
@@ -43,12 +46,18 @@ export function useExtractionFormSubmission({
         answer.answer.value == null
     );
 
+  const toPayloadValue = (answer: AnswerStrucuture) => {
+    const value = answer.answer.value;
+    if (answer.type === "NUMBERED_SCALE") return Number(value);
+    if (answer.type === "LABELED_SCALE" && typeof value === "string") {
+      return parseLabel(value) ?? value;
+    }
+    return value;
+  };
+
   const mapAnswersToPayload = (answers: AnswerStrucuture[]) =>
     answers.map((answer) => ({
-      answer:
-        answer.type === "NUMBERED_SCALE"
-          ? Number(answer.answer.value)
-          : answer.answer.value,
+      answer: toPayloadValue(answer),
       questionId: answer.questionId,
       type: answer.type,
     }));
