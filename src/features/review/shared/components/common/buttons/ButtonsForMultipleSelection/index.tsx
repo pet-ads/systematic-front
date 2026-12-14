@@ -47,11 +47,7 @@ export default function ButtonsForMultipleSelection({
     (art) => art != studyContext?.firstSelected
   );
 
-  const { sendDuplicatedStudies } = useSendDuplicatedStudies({
-    firstSelected: studyContext?.firstSelected ?? null,
-    duplicatedStudies: duplicatedStudies || [],
-    page,
-  });
+  const { sendDuplicatedStudies } = useSendDuplicatedStudies({ page });
 
   const articles = studyContext?.selectedArticles;
 
@@ -63,7 +59,10 @@ export default function ButtonsForMultipleSelection({
 
   const handleSendDuplicatedStudies = async () => {
     try {
-      await sendDuplicatedStudies();
+      await sendDuplicatedStudies(
+        studyContext?.firstSelected ?? null,
+        duplicatedStudies || [],
+      );
       await reloadArticles();
 
       studyContext?.clearSelectedArticles();

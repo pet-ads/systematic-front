@@ -47,6 +47,10 @@ interface AgreementExecutionPageProps {
 export default function AgreementExecutionPage({ stage, renderDetailPanel }: AgreementExecutionPageProps) {
   const window = useWindowWidth();
   const context = useContext(AppContext);
+  const { sendDuplicatedStudies } = useSendDuplicatedStudies({
+    page: stage === "extraction" ? "Extraction" : "Selection",
+    isAgreement: true,
+  });
   const { sidebarState, setSidebarState } = context ?? {};
   useEffect(() => {
     if (window < 1000 && sidebarState === "open") setSidebarState?.("collapsed");
@@ -197,14 +201,8 @@ export default function AgreementExecutionPage({ stage, renderDetailPanel }: Agr
     duplicatedStudyId: number,
     originalStudyId: number,
   ) => {
-    const page = stage === "extraction" ? "Extraction" : "Selection";
-    const { sendDuplicatedStudies } = useSendDuplicatedStudies({
-      firstSelected: duplicatedStudyId,
-      duplicatedStudies: [originalStudyId],
-      page
-    });
     try {
-      await sendDuplicatedStudies();
+      await sendDuplicatedStudies(duplicatedStudyId, [originalStudyId]);
       toast({ title: t("judge.toast.successTitle"), status: "success" });
     } catch {
       toast({
