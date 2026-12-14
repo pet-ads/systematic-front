@@ -1,10 +1,11 @@
 import Axios from "../../../../infrastructure/http/axiosClient";
+import { useAuthStore } from "@features/auth/store/useAuthStore";
 import { PageLayout } from "../components/structure/LayoutFactory";
 
 interface SendDuplicatedStudiesProps {
-  firstSelected: number;
+  firstSelected: number | null;
   duplicatedStudies: number[];
-  page: PageLayout
+  page: PageLayout;
 }
 
 export default function useSendDuplicatedStudies({
@@ -12,11 +13,18 @@ export default function useSendDuplicatedStudies({
   duplicatedStudies,
   page,
 }: SendDuplicatedStudiesProps) {
-  const studyReviewId = localStorage.getItem("systematicReviewId");
+  const systematicStudyId = localStorage.getItem("systematicReviewId");
+  const { user } = useAuthStore();
+  const reviewerId = user?.id;
 
   const sendDuplicatedStudies = async () => {
-    if (firstSelected === null) return;
-    const path = `systematic-study/${studyReviewId}/study-review/${firstSelected}/duplicated`;
+    if (!systematicStudyId || !reviewerId || firstSelected === null) {
+      throw new Error(
+        "Missing required identifiers to mark studies as duplicated."
+      );
+    }
+
+    const path = `systematic-study/${systematicStudyId}/study-review/reviewer/${reviewerId}/${firstSelected}/duplicated`;
     await Axios.patch(path, {
       duplicatedStudyIds: duplicatedStudies,
       stage: page.toUpperCase(),
