@@ -1,5 +1,6 @@
 import { SetStateAction, useContext } from "react";
 import { Button, Flex } from "@chakra-ui/react";
+import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import useToaster from "@components/feedback/Toaster";
 
@@ -46,11 +47,7 @@ export default function ButtonsForMultipleSelection({
     (art) => art != studyContext?.firstSelected
   );
 
-  const { sendDuplicatedStudies } = useSendDuplicatedStudies({
-    firstSelected: studyContext?.firstSelected || 0,
-    duplicatedStudies: duplicatedStudies || [],
-    page,
-  });
+  const { sendDuplicatedStudies } = useSendDuplicatedStudies({ page });
 
   const articles = studyContext?.selectedArticles;
 
@@ -62,15 +59,26 @@ export default function ButtonsForMultipleSelection({
 
   const handleSendDuplicatedStudies = async () => {
     try {
-      await sendDuplicatedStudies();
+      await sendDuplicatedStudies(
+        studyContext?.firstSelected ?? null,
+        duplicatedStudies || [],
+      );
       await reloadArticles();
 
       studyContext?.clearSelectedArticles();
       onShowSelectedArticles(false);
-    } catch {
+    } catch (error) {
+      const description = isAxiosError<{ detail?: string; message?: string }>(
+        error
+      )
+        ? error.response?.data?.detail ||
+          error.response?.data?.message ||
+          t("duplicateStudiesError.descriptionError")
+        : t("duplicateStudiesError.descriptionError");
+
       toast({
         title: t("duplicateStudiesError.titleError"),
-        description: t("duplicateStudiesError.descriptionError"),
+        description,
         status: "error",
       });
     }

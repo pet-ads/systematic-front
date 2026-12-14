@@ -76,7 +76,16 @@
   },
   "resolution": {
     "reviewerAnswers": "{{code}} · Reviewers' answers",
-    "union": "Union",
-    "intersection": "Intersection"
+    "union": "All selected",
+    "unionHint": "Selects every option chosen by at least one reviewer",
+    "intersection": "Only common ones",
+    "intersectionHint": "Selects only the options chosen by all reviewers",
+    "min": "minimum",
+    "max": "maximum"
+  },
+  "form": {
+    "loading": "Loading...",
+    "selectStudy": "No study selected",
+    "onlyOwner": "Only the owner can change the answers"
   }
 }

@@ -206,7 +206,7 @@ export default function Collaboration() {
     >
       <Flex flexDirection="column" alignItems="space-between">
         {/* Checkboxes side by side positioned above Seleção */}
-        <Flex direction="row" gap={8} mb={4} wrap="wrap">
+        <Flex direction="row" alignItems="center" justifyContent="center" gap={8} mb={4} wrap="wrap">
           <Flex
             align="center"
             gap=".5rem"

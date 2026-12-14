@@ -1,22 +1,34 @@
 import Axios from "../../../../infrastructure/http/axiosClient";
+import { useAuthStore } from "@features/auth/store/useAuthStore";
 import { PageLayout } from "../components/structure/LayoutFactory";
 
 interface SendDuplicatedStudiesProps {
-  firstSelected: number;
-  duplicatedStudies: number[];
-  page: PageLayout
+  page: PageLayout;
+  isAgreement?: boolean;
 }
 
 export default function useSendDuplicatedStudies({
-  firstSelected,
-  duplicatedStudies,
   page,
+  isAgreement = false,
 }: SendDuplicatedStudiesProps) {
-  const studyReviewId = localStorage.getItem("systematicReviewId");
+  const { user } = useAuthStore();
+  const reviewerId = user?.id;
 
-  const sendDuplicatedStudies = async () => {
-    if (firstSelected === null) return;
-    const path = `systematic-study/${studyReviewId}/study-review/${firstSelected}/duplicated`;
+  const sendDuplicatedStudies = async (
+    firstSelected: number | null,
+    duplicatedStudies: number[],
+  ) => {
+    const systematicStudyId = localStorage.getItem("systematicReviewId");
+
+    if (!systematicStudyId || !reviewerId || firstSelected === null) {
+      throw new Error(
+        "Missing required identifiers to mark studies as duplicated."
+      );
+    }
+
+    const path = isAgreement
+      ? `systematic-study/${systematicStudyId}/study-review/${firstSelected}/duplicated`
+      : `systematic-study/${systematicStudyId}/study-review/reviewer/${reviewerId}/${firstSelected}/duplicated`;
     await Axios.patch(path, {
       duplicatedStudyIds: duplicatedStudies,
       stage: page.toUpperCase(),

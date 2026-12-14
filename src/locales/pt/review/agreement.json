@@ -76,7 +76,16 @@
   },
   "resolution": {
     "reviewerAnswers": "{{code}} · Respostas dos revisores",
-    "union": "União",
-    "intersection": "Interseção"
+    "union": "Todas as marcadas",
+    "unionHint": "Marca toda opção escolhida por pelo menos um revisor",
+    "intersection": "Apenas as em comum",
+    "intersectionHint": "Marca só as opções escolhidas por todos os revisores",
+    "min": "mínimo",
+    "max": "máximo"
+  },
+  "form": {
+    "loading": "Carregando...",
+    "selectStudy": "Nenhum estudo selecionado",
+    "onlyOwner": "Apenas o dono pode mudar as respostas"
   }
 }
