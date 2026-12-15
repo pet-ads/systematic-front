@@ -19,7 +19,6 @@ import { updateStudyReview } from "@features/review/execution-selection/services
 // Hooks
 import useWindowWidth from "@features/shared/hooks/useWindowWidth";
 import useToaster from "@components/feedback/Toaster";
-import { useAuthStore } from "@features/auth/store/useAuthStore";
 
 // Types
 import type { PageLayout } from "../LayoutFactory";
@@ -59,7 +58,6 @@ export default function StudySelectionArea({
   const studiesContext = useContext(StudyContext);
   const toast = useToaster();
   const { t } = useTranslation("review/execution-selection");
-  const { user } = useAuthStore();
 
   if (!studiesContext)
     throw new Error("Failed to get selection context on study Selection area");
@@ -79,22 +77,18 @@ export default function StudySelectionArea({
   useEffect(() => { setNavPage(currentPage); setNavArticles(null); }, [firstArticleId]);
 
   const fetchPageSilently = async (targetPage: number): Promise<ArticleInterface[]> => {
-    const reviewerId = page === "Extraction" ? user?.id : undefined;
-    const endpoint = reviewerId
-      ? `systematic-study/${id}/study-review/reviewer/${reviewerId}/search`
-      : `systematic-study/${id}/study-review/search`;
+    const modeParam =
+      page === "Selection" ? { stage: "SELECTION" }
+      : page === "Extraction" ? { stage: "EXTRACTION" }
+      : { scope: "AGREEMENT" };
 
     try {
-      const response = await Axios.get<SelectionArticles>(endpoint, {
-        params: {
-          page: targetPage,
-          size: pageSize,
-          ...extraParams,
-          ...(reviewerId ? { stage: "EXTRACTION" } : {}),
-        },
-      });
+      const response = await Axios.get<SelectionArticles>(
+        `systematic-study/${id}/study-review/search`,
+        { params: { page: targetPage, size: pageSize, ...extraParams, ...modeParam } },
+      );
       return response.data.studyReviews.filter(
-        (art): art is ArticleInterface => "studyReviewId" in art
+        (art): art is ArticleInterface => "studyReviewId" in art,
       );
     } catch (error) {
       console.error(`Failed to fetch page ${targetPage}:`, error);
