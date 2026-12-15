@@ -10,7 +10,7 @@ interface DeleteCriteriaModalProps {
 }
 
 interface StudyReviewDto {
-  criteria: string[];
+  selectionCriteria?: string[];
 }
 
 interface PagedResponse {
@@ -31,14 +31,14 @@ async function hasStudiesWithStatus(
   while (true) {
     const path = `systematic-study/${reviewId}/study-review/search`;
     const response = await Axios.get<PagedResponse>(path, {
-      params: { page, size, selectionStatus },
+      params: { page, size, selectionStatus, scope: "AGREEMENT" },
     });
 
     const studies = response.data?.studyReviews ?? [];
     const totalPages = response.data?.totalPages ?? 0;
 
     const found = studies.some((s) =>
-      (s.criteria ?? []).includes(criteriaDescription)
+      (s.selectionCriteria ?? []).includes(criteriaDescription)
     );
 
     if (found) return true;

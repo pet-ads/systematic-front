@@ -17,6 +17,11 @@ interface ReviewerCriteriaResponse {
   extractionCriteria?: string[] | null;
 }
 
+interface StudyReviewSearchResponse {
+  studyReviews: ReviewerCriteriaResponse[];
+}
+
+
 interface ArticleCriteria {
   inclusionCriteria: string[];
   exclusionCriteria: string[];
@@ -38,9 +43,12 @@ export default function useFetchCriteriaForFocusedArticle({
   const exclusion = useFetchExclusionCriteria();
   const toast = useToaster();
 
+  const params = new URLSearchParams({ id: String(articleId), size: "1" , stage: page === "Selection" ? "SELECTION" : "EXTRACTION"});
+  if (page === "Extraction") params.set("selectionStatus", "INCLUDED");
+
   const path =
     systematicStudy && reviewerId && articleId !== -1
-      ? `systematic-study/${systematicStudy}/study-review/reviewer/${reviewerId}/${articleId}?stage=${page.toUpperCase()}`
+      ? `systematic-study/${systematicStudy}/study-review/search?${params.toString()}`
       : null;
 
   const { data, isLoading, error, mutate } = useSWR<ReviewerCriteriaResponse>(
@@ -62,8 +70,8 @@ export default function useFetchCriteriaForFocusedArticle({
 
   async function fetchReviewerCriteria(requestPath: string) {
     try {
-      const response = await Axios.get<ReviewerCriteriaResponse>(requestPath);
-      return response.data;
+      const response = await Axios.get<StudyReviewSearchResponse>(requestPath);
+      return response.data.studyReviews[0];
     } catch (error) {
       console.error("Error fetching reviewer criteria", error);
       throw error;

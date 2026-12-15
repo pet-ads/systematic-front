@@ -46,21 +46,15 @@ const useFetchSelectionArticles = ({
   searchField = "title",
   status = null,
   sortConfig = null,
-  userId = null,
 }: FetchParams) => {
   const id = localStorage.getItem("systematicReviewId");
-  const endpoint = userId
-    ? `systematic-study/${id}/study-review/reviewer/${userId}/search`
-    : `systematic-study/${id}/study-review/search`;
+  const endpoint =  `systematic-study/${id}/study-review/search`;
 
   const queryParams: Record<string, any> = {
     page,
     size,
+    stage: "SELECTION",
   };
-
-  if (userId) {
-    queryParams.stage = "SELECTION";
-  }
 
   if (search) {
     queryParams[searchField] = search;
