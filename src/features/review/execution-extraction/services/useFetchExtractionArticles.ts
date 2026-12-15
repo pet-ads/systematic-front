@@ -46,7 +46,6 @@ const useFetchExtractionArticles = ({
   searchField = "title",
   status = null,
   sortConfig = null,
-  userId = null,
 }: FetchParams) => {
   const id = localStorage.getItem("systematicReviewId");
 
@@ -58,10 +57,6 @@ const useFetchExtractionArticles = ({
     selectionStatus: "INCLUDED",
     stage: "EXTRACTION",
   };
-
-  if (userId) {
-    queryParams.stage = "EXTRACTION";
-  }
 
   if (search) {
     queryParams[searchField] = search;
