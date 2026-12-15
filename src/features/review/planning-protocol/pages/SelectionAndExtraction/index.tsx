@@ -13,6 +13,7 @@ import InteractiveTable from "@features/review/planning-protocol/components/comm
 // Service
 import useCreateProtocol from "../../services/useCreateProtocol";
 import ProtocolFormLayout from "../../components/common/protocolForm";
+import { useCollaboratorPresence } from "@features/review/shared/hooks/useHasCollaborators";
 
 export default function SelectionAndExtraction() {
   const windowWidth = useWindowWidth();
@@ -25,6 +26,7 @@ export default function SelectionAndExtraction() {
   } = useCreateProtocol();
 
   const { t } = useTranslation("review/planning-protocol");
+  const { hasCollaborators, isLoading: isLoadingCollaborators } = useCollaboratorPresence();
   
   useEffect(() => {
     if(context && windowWidth < 1000 && context.sidebarState === "open") {
@@ -55,10 +57,13 @@ export default function SelectionAndExtraction() {
           <NavButton
             event={() =>
               syncAndNavigate(
-                `/review/planning/protocol/collaboration/${id}`
+                hasCollaborators === false
+                  ? `/review/planning/protocol/risk-of-bias-assessment/${id}`
+                  : `/review/planning/protocol/collaboration/${id}`
               )
             }
             text={t("selectionAndExtraction.navButton.next")}
+            isDisabled={isLoadingCollaborators}
           />
         </>
       )}

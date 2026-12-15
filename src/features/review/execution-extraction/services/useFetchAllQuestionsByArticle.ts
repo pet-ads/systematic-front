@@ -6,6 +6,8 @@ import StudyContext from "@features/review/shared/context/StudiesContext";
 
 // Hooks
 import useFetchIncludedStudiesAnswers from "./useFetchIncludedStudiesAnswers";
+import useFetchReviewerStudyAnswers from "./useFetchReviewerStudyAnswers";
+import { formatLabel, formatAnswer } from "../utils/answerFormat";
 
 // Types
 import type {
@@ -16,17 +18,38 @@ import type {
 } from "../types";
 import type { QuestionAnswer } from "./useFetchIncludedStudiesAnswers";
 
-export default function useFetchAllQuestionsByArticle() {
+interface Options {
+  mode?: "reviewer" | "agreement";
+  studyReviewId?: number;
+}
+
+export default function useFetchAllQuestionsByArticle({
+  mode = "reviewer",
+  studyReviewId,
+}: Options = {}) {
   const [articlesStructureAnswers, setArticlesStructureAnswers] = useState<
     Record<number, ArticleAnswerStrucuture>
   >({});
 
   const studiesContext = useContext(StudyContext);
+  const isReviewer = mode === "reviewer";
 
-  const articleId = studiesContext ? studiesContext.selectedArticleReview : -1;
+  const articleId =
+    studyReviewId ?? (studiesContext ? studiesContext.selectedArticleReview : -1);
 
-  const { question, mutate, isLoading } = useFetchIncludedStudiesAnswers({
-    articleId,
+  const {
+    question,
+    mutate,
+    isLoading: isLoadingQuestions,
+  } = useFetchIncludedStudiesAnswers({ articleId });
+
+  const {
+    answers: reviewerAnswers,
+    isLoading: isLoadingReviewer,
+    mutate: mutateReviewer,
+  } = useFetchReviewerStudyAnswers({
+    studyReviewId: articleId,
+    enabled: isReviewer,
   });
 
   const handlerUpdateAnswerStructure = (
@@ -37,63 +60,47 @@ export default function useFetchAllQuestionsByArticle() {
   ) => {
     const key = type === "EXTRACTION" ? "extractionQuestions" : "robQuestions";
 
-    const article = articlesStructureAnswers[articleId];
-    if (!article) return;
+    setArticlesStructureAnswers((prev) => {
+      const article = prev[articleId];
+      if (!article) return prev;
 
-    const updatedQuestions = article[key].map((quest) =>
-      quest.questionId === questionId ? { ...quest, answer: response } : quest,
-    );
-
-    const updatedArticle: ArticleAnswerStrucuture = {
-      ...article,
-      [key]: updatedQuestions,
-    };
-
-    setArticlesStructureAnswers((prev) => ({
-      ...prev,
-      [articleId]: updatedArticle,
-    }));
+      return {
+        ...prev,
+        [articleId]: {
+          ...article,
+          [key]: article[key].map((quest) =>
+            quest.questionId === questionId ? { ...quest, answer: response } : quest,
+          ),
+        },
+      };
+    });
   };
-
-  function formatLabel(label: string): string {
-    const regex = /^Label\(name:\s(.+?),\svalue:\s(\d+)\)$/;
-    const match = label.match(regex);
-    if (!match) {
-      throw new Error("String não está no formato esperado");
-    }
-    const [, name, value] = match;
-    return `${name}: ${value}`;
-  }
-
-  function formatAnswer(answer: string | string[] | null): string[] {
-    if (!answer) return [];
-
-    if (Array.isArray(answer)) return answer;
-
-    return answer
-      .replace(/^\[|\]$/g, "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }
 
   useEffect(() => {
     if (!question) return;
+    if (isReviewer && !reviewerAnswers) return;
 
-    const mapToStructure = (questions: QuestionAnswer[]): AnswerStrucuture[] =>
+    const mapToStructure = (
+      questions: QuestionAnswer[],
+      reviewerMap?: Record<string, string>,
+    ): AnswerStrucuture[] =>
       questions.map((quest) => {
-        let formattedAnswer = quest.answer;
+        const rawAnswer: QuestionAnswer["answer"] = isReviewer
+          ? (reviewerMap?.[quest.questionId] ?? null)
+          : quest.answer;
 
-        if (quest.type === "LABELED_SCALE" && quest.answer) {
-          formattedAnswer = formatLabel(quest.answer as string);
+        let formattedAnswer = rawAnswer;
+
+        if (quest.type === "LABELED_SCALE" && rawAnswer) {
+          formattedAnswer = formatLabel(rawAnswer as string);
         }
 
         if (
           quest.type === "PICK_MANY" &&
-          quest.answer &&
-          typeof quest.answer != "number"
+          rawAnswer &&
+          typeof rawAnswer != "number"
         ) {
-          formattedAnswer = formatAnswer(quest.answer);
+          formattedAnswer = formatAnswer(rawAnswer);
         }
 
         return {
@@ -108,21 +115,30 @@ export default function useFetchAllQuestionsByArticle() {
       });
 
     const structuredAnswers: ArticleAnswerStrucuture = {
-      extractionQuestions: mapToStructure(question.extractionQuestions),
-      robQuestions: mapToStructure(question.robQuestions),
+      extractionQuestions: mapToStructure(
+        question.extractionQuestions,
+        reviewerAnswers?.formAnswers,
+      ),
+      robQuestions: mapToStructure(
+        question.robQuestions,
+        reviewerAnswers?.qualityAnswers,
+      ),
     };
 
     setArticlesStructureAnswers((prev) => ({
       ...prev,
       [articleId]: structuredAnswers,
     }));
-  }, [question, articleId]);
+  }, [question, reviewerAnswers, articleId, isReviewer]);
+
+  // Após enviar, revalida de onde as respostas realmente vêm
+  const mutateQuestion = () => (isReviewer ? mutateReviewer() : mutate());
 
   return {
     question: articlesStructureAnswers,
     currentArticleId: articleId,
     handlerUpdateAnswerStructure,
-    mutateQuestion: mutate,
-    isLoading,
+    mutateQuestion,
+    isLoading: isLoadingQuestions || (isReviewer && isLoadingReviewer),
   };
 }

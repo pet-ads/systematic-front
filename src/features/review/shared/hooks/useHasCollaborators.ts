@@ -1,32 +1,45 @@
 import { useState, useEffect } from "react";
 import Axios from "../../../../infrastructure/http/axiosClient";
 
-const collaboratorsCache = new Map<string, boolean>();
+export interface CollaboratorPresence {
+  hasCollaborators: boolean | null;
+  isLoading: boolean;
+}
 
-export default function useHasCollaborators(): boolean {
+export function useCollaboratorPresence(): CollaboratorPresence {
   const id = localStorage.getItem("systematicReviewId");
 
-  const [hasCollaborators, setHasCollaborators] = useState<boolean>(() =>
-    id ? (collaboratorsCache.get(id) ?? false) : false,
-  );
+  const [state, setState] = useState<CollaboratorPresence>(() => {
+    return { hasCollaborators: null, isLoading: !!id };
+  });
 
   useEffect(() => {
-    if (!id) return;
-
-    const cached = collaboratorsCache.get(id);
-    if (cached !== undefined) setHasCollaborators(cached);
+    if (!id) {
+      setState({ hasCollaborators: null, isLoading: false });
+      return;
+    }
 
     let cancelled = false;
+    setState({ hasCollaborators: null, isLoading: true });
 
     Axios.get(`systematic-study/${id}/collaborators`)
       .then((response) => {
-        const confirmed: unknown[] = response.data?.collaborators ?? [];
-        const value = confirmed.length > 1;
-        collaboratorsCache.set(id, value);
-        if (!cancelled) setHasCollaborators(value);
+        const collaborators: unknown = response.data?.collaborators;
+        if (!Array.isArray(collaborators)) {
+          if (!cancelled) setState({ hasCollaborators: null, isLoading: false });
+          return;
+        }
+
+        if (!cancelled) {
+          setState({
+            hasCollaborators: collaborators.length > 1,
+            isLoading: false,
+          });
+        }
       })
-      .catch(() => {
-        if (!cancelled && cached === undefined) setHasCollaborators(false);
+      .catch((error) => {
+        console.error("Error checking collaborators", error);
+        if (!cancelled) setState({ hasCollaborators: null, isLoading: false });
       });
 
     return () => {
@@ -34,5 +47,9 @@ export default function useHasCollaborators(): boolean {
     };
   }, [id]);
 
-  return hasCollaborators;
+  return state;
+}
+
+export default function useHasCollaborators(): boolean {
+  return useCollaboratorPresence().hasCollaborators === true;
 }

@@ -4,6 +4,7 @@ import { RouteObject, useRoutes } from "react-router-dom";
 // Guard Component
 import ProtectedRoute from "@features/auth/guards/ProtectedRoute";
 import AgreementRoute from "@features/review/execution-agreement/guards/AgreementRoute";
+import CollaborationRoute from "@features/review/planning-protocol/guards/CollaborationRoute";
 
 // Pages Components
 
@@ -29,6 +30,7 @@ import Collaboration from "@features/review/planning-protocol/pages/Collaboratio
 // Execution
 import Identification from "@features/review/execution-identification/pages/Identification";
 import IdentificationSession from "@features/review/execution-identification/pages/IdentificationSession";
+import IdentificationStudies from "@features/review/execution-identification/pages/IdentificationStudies";
 import Selection from "@features/review/execution-selection/pages/Selection";
 import Extraction from "@features/review/execution-extraction/pages/Extraction";
 import AgreementSelection from "@features/review/execution-agreement/pages/AgreementSelection";
@@ -117,11 +119,19 @@ const routesList: RouteObject[] = [
   },
   {
     path: "/review/planning/protocol/collaboration/:id",
-    element: <ProtectedRoute element={<Collaboration />} />,
+    element: (
+      <ProtectedRoute
+        element={<CollaborationRoute element={<Collaboration />} />}
+      />
+    ),
   },
   {
     path: "/review/execution/identification",
     element: <ProtectedRoute element={<Identification />} />,
+  },
+  {
+    path: "/review/execution/identification/studies",
+    element: <ProtectedRoute element={<IdentificationStudies />} />,
   },
   {
     path: "/review/execution/identification/:session",

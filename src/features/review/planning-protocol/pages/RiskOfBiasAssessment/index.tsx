@@ -12,6 +12,7 @@ import ProtocolFormLayout from "../../components/common/protocolForm";
 
 // Hooks
 import useCreateProtocol from "../../services/useCreateProtocol";
+import { useCollaboratorPresence } from "@features/review/shared/hooks/useHasCollaborators";
 
 export default function RiskOfBiasAssessment() {
   const windowWidth = useWindowWidth();
@@ -29,6 +30,7 @@ export default function RiskOfBiasAssessment() {
   const { syncAndNavigate } = useCreateProtocol();
 
   const { t } = useTranslation("review/planning-protocol");
+  const { hasCollaborators, isLoading: isLoadingCollaborators } = useCollaboratorPresence();
 
   return (
     <ProtocolFormLayout
@@ -38,10 +40,13 @@ export default function RiskOfBiasAssessment() {
           <NavButton
             event={() =>
               syncAndNavigate(
-                `/review/planning/protocol/collaboration/${id}`
+                hasCollaborators === false
+                  ? `/review/planning/protocol/selection-and-extraction/${id}`
+                  : `/review/planning/protocol/collaboration/${id}`
               )
             }
             text={t("riskOfBiasAssessment.navButton.back")}
+            isDisabled={isLoadingCollaborators}
           />
           <NavButton
             event={() =>

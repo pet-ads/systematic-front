@@ -1,5 +1,5 @@
 // External library
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, ReactNode } from "react";
 import {
   Box,
   Button,
@@ -25,8 +25,12 @@ import { useNavigation } from "@features/shared/hooks/useNavigation";
 import {
   AnswerProps,
   ArticleAnswerStrucuture,
+  CreateResponseProps,
   FormType,
+  TypeOfQuestions,
 } from "../../../types.ts";
+
+export type RenderQuestionArgs = CreateResponseProps & { questionType: TypeOfQuestions };
 
 interface DataExtractionFormProps {
   currentId: number;
@@ -38,6 +42,9 @@ interface DataExtractionFormProps {
     type: FormType,
     response: AnswerProps,
   ) => void;
+  mode?: "default" | "agreement";
+  onSubmitted?: () => void | Promise<unknown>;
+  renderQuestion?: (args: RenderQuestionArgs) => ReactNode;
 }
 
 export default function DataExtraction({
@@ -45,6 +52,9 @@ export default function DataExtraction({
   questions,
   handlerUpdateAnswer,
   mutateQuestion,
+  mode,
+  onSubmitted,
+  renderQuestion
 }: DataExtractionFormProps) {
   const reviewId = localStorage.getItem("systematicReviewId");
   const { toGo } = useNavigation();
@@ -53,6 +63,9 @@ export default function DataExtraction({
   const { submitResponses } = useExtractionFormSubmission({
     responses: questions ?? {},
     onQuestionsMutated: mutateQuestion,
+    mode,
+    studyReviewId: currentId,
+    onSubmitted,
   });
 
   const hasAnyQuestion = questions && questions.extractionQuestions.length > 0;
@@ -231,6 +244,14 @@ export default function DataExtraction({
                 </Box>
                 {sectionQuestions.map((question) => {
                   const isInvalid = invalidIds.has(question.questionId);
+                  const responseProps: CreateResponseProps = {
+                    articleId: currentId,
+                    questionId: question.questionId,
+                    updateResponse: handlerUpdateAnswer,
+                    typeform: typeFormKey,
+                    answer: question.answer,
+                    isInvalid,
+                  };
 
                   return (
                     <Box
@@ -260,14 +281,11 @@ export default function DataExtraction({
                           {t("extractionForm.requiredField")}
                         </Text>
                       )}
-                      <CreateResponseComponent
-                        articleId={currentId}
-                        questionId={question.questionId}
-                        updateResponse={handlerUpdateAnswer}
-                        typeform={typeFormKey}
-                        answer={question.answer}
-                        isInvalid={isInvalid}
-                      />
+                      {renderQuestion ? (
+                        renderQuestion({ ...responseProps, questionType: question.type })
+                      ) : (
+                        <CreateResponseComponent {...responseProps} />
+                      )}
                     </Box>
                   );
                 })}

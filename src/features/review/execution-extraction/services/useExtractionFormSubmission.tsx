@@ -13,19 +13,28 @@ import useFocusedArticle from "../../shared/hooks/useFocusedArticle";
 // Types
 import type { AnswerStrucuture, ArticleAnswerStrucuture } from "../types";
 
+// Functions
+import { parseLabel } from "../utils/answerFormat";
+
 interface UseFormSubmissionProps {
   responses: ArticleAnswerStrucuture;
   onQuestionsMutated: () => void;
+  mode?: "default" | "agreement";
+  studyReviewId?: number;
+  onSubmitted?: () => void | Promise<unknown>;
 }
 
 export function useExtractionFormSubmission({
   responses,
   onQuestionsMutated,
+  mode = "default",
+  studyReviewId,
+  onSubmitted,
 }: UseFormSubmissionProps) {
   const toast = useToaster();
   const studiesContext = useContext(StudyContext);
   const { articleInFocus } = useFocusedArticle({ page: "Extraction" });
-  const { sendBatchAnswers } = useSendBatchAnswers();
+  const { sendBatchAnswers } = useSendBatchAnswers({ mode, studyReviewId });
 
   const { extractionQuestions, robQuestions } = responses;
 
@@ -37,12 +46,18 @@ export function useExtractionFormSubmission({
         answer.answer.value == null
     );
 
+  const toPayloadValue = (answer: AnswerStrucuture) => {
+    const value = answer.answer.value;
+    if (answer.type === "NUMBERED_SCALE") return Number(value);
+    if (answer.type === "LABELED_SCALE" && typeof value === "string") {
+      return parseLabel(value) ?? value;
+    }
+    return value;
+  };
+
   const mapAnswersToPayload = (answers: AnswerStrucuture[]) =>
     answers.map((answer) => ({
-      answer:
-        answer.type === "NUMBERED_SCALE"
-          ? Number(answer.answer.value)
-          : answer.answer.value,
+      answer: toPayloadValue(answer),
       questionId: answer.questionId,
       type: answer.type,
     }));
@@ -72,10 +87,12 @@ export function useExtractionFormSubmission({
       await sendBatchAnswers({ answers: mapAnswersToPayload(combinedAnswers) });
 
       onQuestionsMutated();
-      await updateStudyStatus();
 
-      if (studiesContext) {
-        studiesContext.reloadArticles("Extraction");
+      if (mode === "default") {
+        await updateStudyStatus();
+        if (studiesContext) studiesContext.reloadArticles("Extraction");
+      } else {
+        await onSubmitted?.();
       }
 
       toast({

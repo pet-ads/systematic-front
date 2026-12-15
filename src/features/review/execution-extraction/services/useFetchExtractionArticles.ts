@@ -59,6 +59,10 @@ const useFetchExtractionArticles = ({
     stage: "EXTRACTION",
   };
 
+  if (userId) {
+    queryParams.stage = "EXTRACTION";
+  }
+
   if (search) {
     queryParams[searchField] = search;
   }

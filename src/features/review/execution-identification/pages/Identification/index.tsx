@@ -1,7 +1,9 @@
 // External library
-import { Box, Button, Tooltip } from "@chakra-ui/react";
+import { Box, Button, Flex, Tooltip } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { useContext, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { FaRegEye } from "react-icons/fa6";
 
 // Components
 import DataBaseRequired from "../../../shared/components/structure/DataBaseRequired";
@@ -53,6 +55,25 @@ export default function Identification() {
           px="1rem"
         >
           {databaseListIsEmpty && <DataBaseRequired />}
+          <Flex
+            w="95%"
+            mx="auto"
+            px="1rem"
+            justifyContent="flex-end"
+            flexShrink={0}
+          >
+            <Button
+              as={Link}
+              to="/review/execution/identification/studies"
+              flexShrink={0}
+              bg="#263C56"
+              color="#FFFFFF"
+              leftIcon={<FaRegEye />}
+              _hover={{ bg: "#C9D9E5", color: "#263C56", boxShadow: "md" }}
+            >
+              {t("buttonForStudiesView.text")}
+            </Button>
+          </Flex>
           <Box sx={dataBaseconteiner}>
             {databases.map((data, index) => (
               <DataBaseCard text={data} key={index} />
